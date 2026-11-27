@@ -1198,15 +1198,6 @@ a.button-link.small {
   line-height: 1;
 }
 
-.review-banner {
-  margin: 0;
-  padding: 0.5rem 1rem;
-  background: var(--highlight);
-  color: var(--text);
-  text-align: center;
-  font-weight: 600;
-}
-
 .audio-button {
   display: inline-flex;
   align-items: center;
