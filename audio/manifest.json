@@ -8344,6 +8344,14 @@
     "date": "2026-12-08"
   },
   {
+    "id": "msk-168",
+    "lang": "fa",
+    "file": "audio/fa/msk-168.wav",
+    "model": "gemini-3.8-flash-tts",
+    "voice": "Kore",
+    "date": "2026-12-08"
+  },
+  {
     "id": "msk-17",
     "lang": "fa",
     "file": "audio/fa/msk-17.wav",
