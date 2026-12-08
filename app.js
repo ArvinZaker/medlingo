@@ -64,6 +64,7 @@ function remember(key, value) {
 }
 
 let data, language, indexed, opener, size = 56;
+let languageSource = '';
 let currentPage;
 let phraseQuery = '';
 let availableLanguages = [];
@@ -331,12 +332,13 @@ async function render(focusHeading = false) {
     $('language-home').after($('language-control'));
   }
   $('language-control').hidden = false;
-  document.querySelector('.language-label').textContent = 'Language';
+  showLanguageSource();
   if (state.page === 'search') phraseQuery = state.q;
   const version = ++renderVersion;
   const code = language;
   let selected;
   try {
+    await loadLanguage(code);
     selected = await selectPhrases(state, code);
   } catch (error) {
     if (version === renderVersion) $('count').textContent = error.message;
@@ -438,13 +440,17 @@ async function render(focusHeading = false) {
   }
 }
 
-function search(submitted = false) {
+async function search(submitted = false) {
   const query = $('search').value;
   const target = query.trim() ? '#/search?q=' + encodeURIComponent(query) : '#/';
   phraseQuery = query;
   remember('phraseQuery', query);
   history.replaceState(null, '', target);
-  render();
+  const code = await typedLanguage(query).catch(() => '');
+  if (query !== $('search').value) return;
+  const typed = availableLanguages.find(item => item.code === code);
+  if (typed && code !== language) chooseLanguage(typed, 'typing');
+  else render();
 }
 
 function areaCount(id, code) {
@@ -881,7 +887,36 @@ function showLanguages(filter = '') {
   positionLanguages();
 }
 
-async function chooseLanguage(item) {
+function showLanguageSource() {
+  document.querySelector('.language-label').textContent =
+    languageSource ? `Language · from your ${languageSource}` : 'Language';
+}
+
+// Browsers do not list installed keyboards, so read the script of the typed text.
+const scripts = [
+  [/\p{Script=Gurmukhi}/u, ['pa']],
+  [/\p{Script=Devanagari}/u, ['hi']],
+  [/\p{Script=Hangul}/u, ['ko']],
+  [/[\p{Script=Hiragana}\p{Script=Katakana}]/u, ['ja']],
+  [/\p{Script=Han}/u, ['zh', 'yue', 'ja']],
+  [/\p{Script=Arabic}/u, ['fa', 'ar']],
+];
+
+// Stays on the current language while it has matches. Otherwise picks the
+// language of that script with the most.
+async function typedLanguage(query) {
+  const codes = scripts.find(([pattern]) => pattern.test(query))?.[1];
+  if (!codes) return '';
+  await Promise.all(codes.map(loadLanguage));
+  const hits = code => matches(indexed[code], { page: 'search', q: query }).length;
+  if (codes.includes(language) && hits(language)) return '';
+  const best = codes.reduce((a, b) => hits(b) > hits(a) ? b : a);
+  return codes.includes(language) && !hits(best) ? '' : best;
+}
+
+async function chooseLanguage(item, source = '') {
+  languageSource = source;
+  showLanguageSource();
   quizRound = null;
   language = item.code;
   remember('language', language);
@@ -1019,7 +1054,10 @@ async function init() {
     const counts = data.own_counts[item.code];
     return counts && Object.values(counts).some(value => value > 0);
   }).sort((a, b) => a.name.localeCompare(b.name, 'en'));
-  language = saved('language', '') || matchBrowserLanguage() || availableLanguages[0].code;
+  const kept = saved('language', '');
+  const browser = kept ? '' : matchBrowserLanguage();
+  if (browser) languageSource = 'browser';
+  language = kept || browser || availableLanguages[0].code;
   if (!availableLanguages.some(item => item.code === language)) language = availableLanguages[0].code;
   indexed = {};
   phraseQuery = route().q || saved('phraseQuery', '');
