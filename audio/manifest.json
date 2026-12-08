@@ -712,6 +712,54 @@
     "date": "2026-12-08"
   },
   {
+    "id": "general-92",
+    "lang": "ar",
+    "file": "audio/ar/general-92.wav",
+    "model": "gemini-3.8-flash-tts",
+    "voice": "Kore",
+    "date": "2026-12-08"
+  },
+  {
+    "id": "general-93",
+    "lang": "ar",
+    "file": "audio/ar/general-93.wav",
+    "model": "gemini-3.8-flash-tts",
+    "voice": "Kore",
+    "date": "2026-12-08"
+  },
+  {
+    "id": "general-94",
+    "lang": "ar",
+    "file": "audio/ar/general-94.wav",
+    "model": "gemini-3.8-flash-tts",
+    "voice": "Kore",
+    "date": "2026-12-08"
+  },
+  {
+    "id": "general-95",
+    "lang": "ar",
+    "file": "audio/ar/general-95.wav",
+    "model": "gemini-3.8-flash-tts",
+    "voice": "Kore",
+    "date": "2026-12-08"
+  },
+  {
+    "id": "general-96",
+    "lang": "ar",
+    "file": "audio/ar/general-96.wav",
+    "model": "gemini-3.8-flash-tts",
+    "voice": "Kore",
+    "date": "2026-12-08"
+  },
+  {
+    "id": "general-97",
+    "lang": "ar",
+    "file": "audio/ar/general-97.wav",
+    "model": "gemini-3.8-flash-tts",
+    "voice": "Kore",
+    "date": "2026-12-08"
+  },
+  {
     "id": "cardiology-10",
     "lang": "fa",
     "file": "audio/fa/cardiology-10.wav",
@@ -15094,6 +15142,14 @@
     "model": "gemini-3.8-flash-tts",
     "voice": "Kore",
     "date": "2026-11-26"
+  },
+  {
+    "id": "general-9",
+    "lang": "pa",
+    "file": "audio/pa/general-9.wav",
+    "model": "gemini-3.8-flash-tts",
+    "voice": "Kore",
+    "date": "2026-12-08"
   },
   {
     "id": "ophthalmology-10",
