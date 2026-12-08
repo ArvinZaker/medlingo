@@ -64,7 +64,7 @@ function remember(key, value) {
 }
 
 let data, language, indexed, opener, size = 56;
-let languageSource = '';
+let autoDetect = true;
 let currentPage;
 let phraseQuery = '';
 let availableLanguages = [];
@@ -332,7 +332,8 @@ async function render(focusHeading = false) {
     $('language-home').after($('language-control'));
   }
   $('language-control').hidden = false;
-  showLanguageSource();
+  document.querySelector('.language-label').textContent = 'Language';
+  if ($('language-options').hidden) showLanguageName();
   if (state.page === 'search') phraseQuery = state.q;
   const version = ++renderVersion;
   const code = language;
@@ -446,10 +447,10 @@ async function search(submitted = false) {
   phraseQuery = query;
   remember('phraseQuery', query);
   history.replaceState(null, '', target);
-  const code = await typedLanguage(query).catch(() => '');
+  const code = autoDetect ? await typedLanguage(query).catch(() => '') : '';
   if (query !== $('search').value) return;
   const typed = availableLanguages.find(item => item.code === code);
-  if (typed && code !== language) chooseLanguage(typed, 'typing');
+  if (typed && code !== language) chooseLanguage(typed, true);
   else render();
 }
 
@@ -830,7 +831,13 @@ function closeLanguages() {
   $('language-options').hidden = true;
   $('language').setAttribute('aria-expanded', 'false');
   $('language').removeAttribute('aria-activedescendant');
-  $('language').value = languageLabel(availableLanguages.find(item => item.code === language));
+  showLanguageName();
+}
+
+// The quiz has no typing to detect from, so it shows the language alone.
+function showLanguageName() {
+  const name = languageLabel(availableLanguages.find(item => item.code === language));
+  $('language').value = autoDetect && !route().page.startsWith('quiz') ? 'Auto · ' + name : name;
 }
 
 function positionLanguages() {
@@ -870,13 +877,16 @@ function showLanguages(filter = '') {
   const query = normalize(filter);
   filteredLanguages = availableLanguages.filter(item =>
     normalize([item.name, item.native_name, item.code].join(' ')).includes(query));
+  if (!route().page.startsWith('quiz') && normalize('Auto detect').includes(query)) {
+    filteredLanguages.unshift({ code: 'auto' });
+  }
   activeLanguage = -1;
   $('language-options').replaceChildren(...filteredLanguages.map(item => {
     const option = document.createElement('li');
     option.id = 'language-' + item.code;
     option.setAttribute('role', 'option');
-    option.setAttribute('aria-selected', String(item.code === language));
-    option.textContent = languageLabel(item);
+    option.setAttribute('aria-selected', String(item.code === (autoDetect ? 'auto' : language)));
+    option.textContent = item.code === 'auto' ? 'Auto detect' : languageLabel(item);
     option.addEventListener('pointerdown', event => event.preventDefault());
     option.addEventListener('click', () => chooseLanguage(item));
     return option;
@@ -885,11 +895,6 @@ function showLanguages(filter = '') {
   $('language').setAttribute('aria-expanded', 'true');
   $('language').removeAttribute('aria-activedescendant');
   positionLanguages();
-}
-
-function showLanguageSource() {
-  document.querySelector('.language-label').textContent =
-    languageSource ? `Language · from your ${languageSource}` : 'Language';
 }
 
 // Browsers do not list installed keyboards, so read the script of the typed text.
@@ -914,9 +919,16 @@ async function typedLanguage(query) {
   return codes.includes(language) && !hits(best) ? '' : best;
 }
 
-async function chooseLanguage(item, source = '') {
-  languageSource = source;
-  showLanguageSource();
+async function chooseLanguage(item, detected = false) {
+  if (!detected) {
+    autoDetect = item.code === 'auto';
+    remember('languageMode', autoDetect ? 'auto' : 'manual');
+  }
+  if (item.code === 'auto') {
+    closeLanguages();
+    if (route().page === 'search') search();
+    return;
+  }
   quizRound = null;
   language = item.code;
   remember('language', language);
@@ -1054,10 +1066,8 @@ async function init() {
     const counts = data.own_counts[item.code];
     return counts && Object.values(counts).some(value => value > 0);
   }).sort((a, b) => a.name.localeCompare(b.name, 'en'));
-  const kept = saved('language', '');
-  const browser = kept ? '' : matchBrowserLanguage();
-  if (browser) languageSource = 'browser';
-  language = kept || browser || availableLanguages[0].code;
+  autoDetect = saved('languageMode', 'auto') !== 'manual';
+  language = saved('language', '') || matchBrowserLanguage() || availableLanguages[0].code;
   if (!availableLanguages.some(item => item.code === language)) language = availableLanguages[0].code;
   indexed = {};
   phraseQuery = route().q || saved('phraseQuery', '');
@@ -1222,6 +1232,7 @@ function renderQuiz() {
   const section = document.createElement('section');
   section.className = 'quiz';
   $('language-control').hidden = playing;
+  closeLanguages();
   if (!playing) {
     const areas = availableAreas(language);
     if (!areas.some(f => f.id === quizArea)) quizArea = areas[0]?.id || '';
