@@ -306,8 +306,9 @@ function route() {
 async function render(focusHeading = false) {
   const state = route();
   $('footer-authors').hidden = state.page === 'about';
+  $('footer-sources').hidden = ['about', 'sources'].includes(state.page);
   const activeTab = state.page.startsWith('quiz') ? '#/quiz'
-    : state.page === 'about' ? '#/about' : '#/';
+    : state.page === 'about' ? '#/about' : state.page === 'sources' ? '' : '#/';
   for (const tab of document.querySelectorAll('.app-nav nav a')) {
     if (tab.getAttribute('href') === activeTab) tab.setAttribute('aria-current', 'page');
     else tab.removeAttribute('aria-current');
@@ -356,6 +357,7 @@ async function render(focusHeading = false) {
   $('search-form').hidden = !showSearch;
   $('language-control').hidden = !showSearch;
   $('page-heading').hidden = false;
+  $('page-heading').classList.toggle('visually-hidden', state.page === 'about');
   if ($('search').value !== phraseQuery) $('search').value = phraseQuery;
   $('page-heading').textContent = home ? 'medlingo' : searching ? 'Search results'
     : state.page === 'about' ? 'About us'
@@ -572,9 +574,7 @@ function aboutPage() {
   sources.append(sourceArticle(data.sources[0]));
   section.append(
     aboutHeading('What medlingo is'),
-    line('', 'medlingo is a language-learning tool for clinicians and students. It is built around medical phrases for speaking with patients in their own language.'),
-    aboutHeading('Who it is for'),
-    line('', 'It is for clinicians and students who speak English or do not yet know the exact terminology in another language.'),
+    line('', 'medlingo teaches clinicians and students medical phrases for speaking with patients in their own language.'),
     aboutHeading('How to use it'),
     steps,
     aboutHeading('Languages'),
@@ -582,8 +582,6 @@ function aboutPage() {
     aboutHeading('What is inside'),
     line('', `There are ${formatCount(phrases)} phrases across ${formatCount(specialties.length)} specialties in ${formatCount(availableLanguages.length)} languages.`),
     radialChart('Phrases per specialty', specialties, 'specialty'),
-    aboutHeading('How translations are reviewed'),
-    line('', 'A translation with a Reviewed tag has been checked by a bilingual reviewer, and the others are drafts awaiting bilingual review. Pronunciation is an English-sound respelling without a phonetic standard.'),
     aboutHeading('Developed by'),
     authorList,
     aboutHeading('Sources'),
@@ -948,6 +946,8 @@ const systemTheme = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const theme = saved('theme', systemTheme.matches ? 'dark' : 'light');
   document.documentElement.dataset.theme = theme;
+  document.querySelector('meta[name="theme-color"]').content =
+    getComputedStyle(document.documentElement).getPropertyValue('--background').trim();
   const label = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
   $('theme').title = label;
   $('theme').setAttribute('aria-pressed', String(theme === 'dark'));
@@ -1166,7 +1166,11 @@ function nextQuiz() {
 function renderQuiz() {
   const playing = route().page === 'quiz-play';
   currentPage = playing ? 'quiz-play' : 'quiz';
-  document.querySelector('main').classList.remove('home');
+  document.querySelector('main').classList.remove('home', 'searching');
+  // The lit tab already names this page.
+  $('page-heading').classList.add('visually-hidden');
+  $('footer-authors').hidden = false;
+  $('footer-sources').hidden = false;
   $('search-form').hidden = true;
   $('count').hidden = true;
   $('back').hidden = !playing;
@@ -1341,7 +1345,8 @@ function quizChart() {
   section.append(title, filters);
   const rounds = quizHistory().filter(r => Object.entries(quizFilters)
     .every(([key, value]) => !value || r[key] === value));
-  const width = Math.max(300, $('results').clientWidth);
+  // Match the text column so the labels keep their size.
+  const width = Math.max(300, Math.min(640, $('results').clientWidth));
   const right = width - 18;
   const svg = svgElement('svg', { viewBox: `0 0 ${width} 260`, role: 'group',
     'aria-label': 'Quiz accuracy over time, from zero to one hundred percent' });
@@ -1388,7 +1393,8 @@ function quizChart() {
   {
     const table = document.createElement('table');
     const caption = table.createCaption();
-    caption.textContent = 'Quiz accuracy over time — same rounds as the chart';
+    caption.textContent = 'Quiz accuracy over time';
+    caption.className = 'visually-hidden';
     const header = table.createTHead().insertRow();
     for (const text of ['Date', 'Specialty', 'Language', 'Direction', 'Score', 'Accuracy']) {
       const th = document.createElement('th');

@@ -1,7 +1,7 @@
 :root {
   color-scheme: light;
-  font: 1rem/1.6 system-ui, 'Noto Sans', 'Segoe UI', Roboto,
-    'Noto Naskh Arabic', 'Noto Sans Gurmukhi', sans-serif;
+  font: 1rem/1.6 Georgia, 'Noto Serif', 'Noto Naskh Arabic', 'Noto Serif Gurmukhi',
+    'Noto Sans Gurmukhi', serif;
   font-synthesis: none;
   --background: #faf0e2;
   --surface: #fff8ed;
@@ -28,7 +28,6 @@
   --card-radius: 1.5rem;
   --card-padding: 1.5rem;
   --card-shadow: 0 8px 24px #713d2520;
-  font-family: Georgia, serif;
   --chart-1: #aa482f;
   --chart-2: #b45e44;
   --chart-3: #be745a;
@@ -545,12 +544,17 @@ mark {
   text-align: start;
 }
 
+.about > .sources, #results > .sources {
+  margin-top: 1rem;
+}
+
 .sources article {
   display: grid;
   gap: .75rem;
   padding: 1.5rem;
   border: 1px solid var(--border);
-  border-radius: .75rem;
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
   background: var(--surface);
   scroll-margin-top: 5.5rem;
 }
@@ -591,7 +595,7 @@ dialog {
 }
 
 dialog::backdrop {
-  background: #18362f88;
+  background: var(--background);
 }
 
 body:has(dialog[open]) {
@@ -779,8 +783,13 @@ body:has(dialog[open]) {
   text-align: start;
 }
 
-.quiz-choices .correct, .quiz-choices .incorrect {
+.quiz-choices button:disabled {
   opacity: 1;
+  color: var(--muted);
+}
+
+.quiz-choices button.correct:disabled, .quiz-choices button.incorrect:disabled {
+  color: var(--text);
   border-width: 2px;
 }
 
@@ -899,7 +908,7 @@ body:has(dialog[open]) {
   font-variant-numeric: tabular-nums;
 }
 
-.radial-chart caption {
+.visually-hidden, #page-heading.visually-hidden {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -917,30 +926,35 @@ body:has(dialog[open]) {
 }
 
 /* Preserve the existing chart rendering and paired chart/table interaction. */
-.about > p {
-  text-align: center;
+.about {
+  text-align: start;
 }
 
 .about > p + p {
   margin-top: .75rem;
 }
 
-.about > ol, .about > ul:not(.authors) {
-  margin: 0 auto;
+.about > ol {
   padding-inline-start: 1.5rem;
-  text-align: start;
+}
+
+.about > ul {
+  margin-block: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .about > .about-languages {
-  list-style: none;
-  padding: 0;
-  text-align: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
 }
 
-.authors {
-  list-style: none;
-  padding: 0;
-  text-align: center;
+.about-languages li {
+  padding: .2rem .75rem;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  background: var(--surface);
 }
 
 .radial-chart {
@@ -986,7 +1000,7 @@ body:has(dialog[open]) {
 
 .rose-label {
   fill: var(--text);
-  font: .875rem system-ui, sans-serif;
+  font-size: .875rem;
 }
 
 .rose-leader {
@@ -1079,6 +1093,16 @@ body:has(dialog[open]) {
 @media (max-width: 700px) {
   .areas {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .area-tile {
+    padding: .75rem;
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+
+  .area-tile h2 {
+    font-size: 1rem;
   }
 }
 
