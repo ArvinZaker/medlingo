@@ -283,6 +283,29 @@ main > :not(#results), #results > :not(.areas):not(.cards):not(.about),
   margin-inline: auto;
 }
 
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .75rem;
+}
+
+.logo {
+  width: 5rem;
+  height: 5rem;
+  flex: none;
+}
+
+.logo .a, .logo .cross { fill: #9b3f28; }
+.logo .b { fill: #3b2418; }
+.logo .letters { fill: #faf0e2; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.logo .disc { fill: #fffaf0; }
+
+:root[data-theme='dark'] .logo .a, :root[data-theme='dark'] .logo .cross { fill: #f2a183; }
+:root[data-theme='dark'] .logo .b { fill: #f4d484; }
+:root[data-theme='dark'] .logo .letters { fill: #21171c; }
+:root[data-theme='dark'] .logo .disc { fill: #302228; }
+
 .intro {
   margin-top: .4rem;
   margin-bottom: 1rem;
@@ -1166,7 +1189,8 @@ body:has(dialog[open]) {
 }
 
 /* The tagline belongs to the home page only. */
-main:not(.home):not(.searching) > .intro {
+main:not(.home):not(.searching) > .intro,
+main:not(.home) .logo {
   display: none;
 }
 
