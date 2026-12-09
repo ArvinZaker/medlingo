@@ -11,7 +11,7 @@ There are 2,142 phrases across 14 specialties in 10 languages: Arabic, Cantonese
 - Dr. Karanvir Gill
 - Dheyaa Al Najafi
 - Arvin Zaker
-- Dr. Bipandeep Singh Biran (UBC Orthopedic Surgery Resident)
-- Dr. Arshbir Aulakh (UBC ENT Resident)
+- Dr. Bipandeep Singh Biran
+- Dr. Arshbir Aulakh
 
 https://arvinzaker.github.io/mdlingo/

@@ -6,8 +6,8 @@ const authorNames = [
   'Dr. Karanvir Gill',
   'Dheyaa Al Najafi',
   'Arvin Zaker',
-  'Dr. Bipandeep Singh Biran (UBC Orthopedic Surgery Resident)',
-  'Dr. Arshbir Aulakh (UBC ENT Resident)',
+  'Dr. Bipandeep Singh Biran',
+  'Dr. Arshbir Aulakh',
 ];
 $('footer-authors').textContent = 'Developed by ' + authorNames.join(' · ');
 
