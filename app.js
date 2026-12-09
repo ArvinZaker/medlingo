@@ -77,6 +77,11 @@ const audioClips = new Map();
 let activeAudio = null;
 let activeAudioButton = null;
 let renderVersion = 0;
+let voiceOnly = false;
+
+function hasAudio(phrase, code) {
+  return !phrase.source_id && audioClips.has(`${code}:${phrase.id}`);
+}
 
 function stopAudio() {
   if (activeAudio) {
@@ -346,6 +351,7 @@ async function render(focusHeading = false) {
     return;
   }
   if (version !== renderVersion || code !== language) return;
+  if (voiceOnly) selected.phrases = selected.phrases.filter(p => hasAudio(p, code));
   const searching = state.page === 'search';
   const home = state.page === 'home';
   const pageKey = state.page + (state.area?.id || '');
@@ -373,7 +379,10 @@ async function render(focusHeading = false) {
     const grid = document.createElement('div');
     grid.className = 'areas';
     for (const area of availableAreas(code)) {
-      const count = areaCount(area.id, code);
+      const count = voiceOnly
+        ? translations[code].filter(p => p.field === area.id && hasAudio(p, code)).length
+        : areaCount(area.id, code);
+      if (voiceOnly && !count) continue;
       const tile = document.createElement('a');
       tile.className = 'area-tile';
       tile.href = '#/area/' + encodeURIComponent(area.id);
@@ -382,7 +391,7 @@ async function render(focusHeading = false) {
       tile.append(title, line('area-count', count ? `${formatCount(count)} phrases` : 'Coming soon'));
       grid.append(tile);
     }
-    fragment.append(grid);
+    fragment.append(grid.childElementCount ? grid : line('empty', 'No audio in this language yet.'));
   } else if (state.page === 'about') {
     fragment.append(aboutPage());
   } else if (state.page === 'sources') {
@@ -428,7 +437,8 @@ async function render(focusHeading = false) {
       if (!searching) fragment.append(more);
     }
     if (!total) {
-      fragment.append(line('empty', searching ? 'No matching phrases. Try another word.' : 'No phrases yet'));
+      fragment.append(line('empty', searching ? `No matching phrases${voiceOnly ? ' with audio' : ''}. Try another word.`
+        : voiceOnly ? 'No audio here yet.' : 'No phrases yet'));
     }
   }
   $('results').replaceChildren(fragment);
@@ -1073,6 +1083,14 @@ async function init() {
   phraseQuery = route().q || saved('phraseQuery', '');
   setupLanguageCombo();
   await loadLanguage(language);
+  voiceOnly = saved('voiceOnly', '') === 'yes';
+  $('voice-only').setAttribute('aria-pressed', String(voiceOnly));
+  $('voice-only').addEventListener('click', () => {
+    voiceOnly = !voiceOnly;
+    remember('voiceOnly', voiceOnly ? 'yes' : 'no');
+    $('voice-only').setAttribute('aria-pressed', String(voiceOnly));
+    render();
+  });
   $('search').addEventListener('input', () => search());
   $('search-form').addEventListener('submit', event => {
     event.preventDefault();

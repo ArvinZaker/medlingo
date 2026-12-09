@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#faf0e2">
   <title>medlingo</title>
   <link rel="icon" href="icon.svg?v=20261208-logo" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=20261208-logo">
-  <script src="app.js?v=20261208-logo" defer></script>
+  <link rel="stylesheet" href="styles.css?v=20261208-voice">
+  <script src="app.js?v=20261208-voice" defer></script>
 </head>
 <body>
   <header class="app-nav">
@@ -44,6 +44,10 @@
         <label class="search-label" for="search">Find a question or instruction</label>
         <input id="search" type="search" placeholder="Search English or translation…" autocomplete="off">
       </form>
+      <button id="voice-only" type="button" aria-pressed="false" title="Show only phrases with audio">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4.03v8.05A4.49 4.49 0 0 0 16.5 12z"/></svg>
+        With audio
+      </button>
     </div>
     <a id="back" class="button-link" href="#/quiz" hidden>← Quiz setup</a>
     <p id="count" role="status" aria-live="polite">Loading phrases…</p>

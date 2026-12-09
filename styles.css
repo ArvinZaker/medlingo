@@ -1202,7 +1202,7 @@ main:not(.home) .logo {
 @media (min-width: 900px) {
   main > .search-tools:not(#results) {
     display: grid;
-    grid-template-columns: minmax(0, 35fr) minmax(0, 65fr);
+    grid-template-columns: minmax(0, 35fr) minmax(0, 65fr) auto;
     align-items: end;
     gap: 1rem;
     max-width: var(--wide);
@@ -1211,6 +1211,28 @@ main:not(.home) .logo {
   .search-tools .language-combo {
     margin-bottom: 0;
   }
+
+  #voice-only {
+    margin-top: 0;
+    min-height: 3rem;
+  }
+}
+
+#voice-only {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  margin-top: .5rem;
+  border-radius: 9999px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+#voice-only[aria-pressed="true"],
+#voice-only[aria-pressed="true"]:hover:not(:disabled) {
+  color: var(--primary-text);
+  background: var(--primary);
+  border-color: var(--primary);
 }
 
 /* Internal navigation drawn as buttons, not hyperlinks. */
