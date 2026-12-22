@@ -1304,3 +1304,5 @@ a.button-link.small {
 .quiz .audio-button {
   margin-bottom: 1rem;
 }
+
+#voice-only[hidden] { display: none; }

@@ -914,7 +914,7 @@ const scripts = [
   [/\p{Script=Hangul}/u, ['ko']],
   [/[\p{Script=Hiragana}\p{Script=Katakana}]/u, ['ja']],
   [/\p{Script=Han}/u, ['zh', 'yue', 'ja']],
-  [/\p{Script=Arabic}/u, ['fa', 'ar']],
+  [/\p{Script=Arabic}/u, ['fa', 'ar', 'apc']],
 ];
 
 // Stays on the current language while it has matches. Otherwise picks the
@@ -1020,6 +1020,7 @@ applyTheme();
 function matchBrowserLanguage(tags = navigator.languages || []) {
   const lookup = {
     ar: 'ar',
+    apc: 'apc',
     fa: 'fa',
     hi: 'hi',
     ja: 'ja',
@@ -1083,7 +1084,8 @@ async function init() {
   phraseQuery = route().q || saved('phraseQuery', '');
   setupLanguageCombo();
   await loadLanguage(language);
-  voiceOnly = saved('voiceOnly', '') === 'yes';
+  voiceOnly = audioClips.size > 0 && saved('voiceOnly', '') === 'yes';
+  $('voice-only').hidden = !audioClips.size;
   $('voice-only').setAttribute('aria-pressed', String(voiceOnly));
   $('voice-only').addEventListener('click', () => {
     voiceOnly = !voiceOnly;
