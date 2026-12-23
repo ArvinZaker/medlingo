@@ -74,6 +74,19 @@ const translations = {};
 const languageLoads = {};
 const fallbackLoads = {};
 const audioClips = new Map();
+const audioFiles = new Set();
+
+// Each clip is named from the exact line it was made from, so an edited line has no clip.
+async function findClips(code, phrases) {
+  if (!audioFiles.size) return;
+  for (const phrase of phrases) {
+    const bytes = new TextEncoder().encode(phrase.translation.trim());
+    const digest = await crypto.subtle.digest('SHA-256', bytes);
+    const hex = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+    const file = `audio/${code}/${hex}.mp4`;
+    if (audioFiles.has(file)) audioClips.set(`${code}:${phrase.id}`, file);
+  }
+}
 let activeAudio = null;
 let activeAudioButton = null;
 let renderVersion = 0;
@@ -501,6 +514,7 @@ async function loadLanguage(code) {
     languageLoads[code] = (async () => {
       translations[code] = data.own_counts[code]
         ? await fetchPhrases(`lang/${encodeURIComponent(code)}.json`) : [];
+      await findClips(code, translations[code]);
       indexed[code] = prepare(translations[code]);
     })().catch(error => {
       delete languageLoads[code];
@@ -1064,8 +1078,7 @@ async function init() {
       const manifest = await manifestResponse.json();
       if (Array.isArray(manifest)) {
         for (const entry of manifest) {
-          if (!entry?.id || !entry?.lang || !entry?.file) continue;
-          audioClips.set(`${entry.lang}:${entry.id}`, entry.file.replace(/\.wav$/i, '.m4a'));
+          if (entry?.file) audioFiles.add(entry.file);
         }
       }
     } catch {
@@ -1084,8 +1097,8 @@ async function init() {
   phraseQuery = route().q || saved('phraseQuery', '');
   setupLanguageCombo();
   await loadLanguage(language);
-  voiceOnly = audioClips.size > 0 && saved('voiceOnly', '') === 'yes';
-  $('voice-only').hidden = !audioClips.size;
+  voiceOnly = audioFiles.size > 0 && saved('voiceOnly', '') === 'yes';
+  $('voice-only').hidden = !audioFiles.size;
   $('voice-only').setAttribute('aria-pressed', String(voiceOnly));
   $('voice-only').addEventListener('click', () => {
     voiceOnly = !voiceOnly;
